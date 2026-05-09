@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Argentina 30 Días</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#0f0f0f;--surface:#1a1a1a;--surface2:#242424;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#f0f0f0;--muted:#777;
+  --yt:#FF0000;--yt-s:rgba(255,0,0,0.12);
+  --tt:#1D9E75;--tt-s:rgba(29,158,117,0.12);
+  --ig:#BA7517;--ig-s:rgba(186,117,23,0.12);
+  --fb:#185FA5;--fb-s:rgba(24,95,165,0.12);
+  --green:#1D9E75;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* LOGIN */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.login-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:20px;padding:48px 52px;text-align:center;max-width:400px;width:100%;}
+.login-icon{font-size:36px;margin-bottom:20px;}
+.login-title{font-size:22px;font-weight:600;letter-spacing:-0.3px;margin-bottom:8px;}
+.login-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:32px;}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 20px;border-radius:12px;border:0.5px solid var(--border2);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-google:hover{background:#2a2a2a;border-color:rgba(255,255,255,0.22);}
+.login-note{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.5;}
+
+/* APP */
+#app{display:none;}
+header{padding:18px 28px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.h-left{display:flex;align-items:center;gap:10px;}
+.h-logo{font-size:18px;font-weight:700;letter-spacing:-0.5px;}
+.h-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:0.5px solid var(--border);border-radius:99px;padding:5px 12px 5px 5px;font-size:12px;}
+.u-av{width:22px;height:22px;border-radius:50%;background:var(--yt-s);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--yt);}
+.btn-out{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;}
+.btn-out:hover{color:var(--text);}
+
+main{padding:24px 28px;max-width:1280px;margin:0 auto;}
+
+/* NET TABS */
+.net-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.nt{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:99px;border:0.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;}
+.nt.active-tt{background:var(--tt-s);border-color:rgba(29,158,117,0.35);color:#4dd9a8;}
+.nt.active-ig{background:var(--ig-s);border-color:rgba(186,117,23,0.35);color:#f0a830;}
+.nt.active-yt{background:var(--yt-s);border-color:rgba(255,0,0,0.3);color:#ff7070;}
+.nt.active-fb{background:var(--fb-s);border-color:rgba(24,95,165,0.35);color:#6aaee8;}
+.nt.active-all{background:var(--surface2);border-color:var(--border2);color:var(--text);}
+.net-dot{width:7px;height:7px;border-radius:50%;}
+
+/* DATE */
+.date-range{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:20px;}
+
+/* METRICS */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px;}
+.mc{background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:16px 18px;}
+.mc-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.mc-val{font-size:24px;font-weight:600;letter-spacing:-.5px;}
+.mc-delta{font-size:10px;color:var(--green);margin-top:3px;}
+.mc-real{border-color:rgba(255,0,0,0.2);}
+
+/* SECTION */
+.sec{margin-bottom:28px;}
+.sec-title{font-size:11px;font-weight:500;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+
+/* ACCOUNTS GRID */
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:24px;}
+.acc-card{background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .2s;}
+.acc-card:hover{border-color:var(--border2);}
+.acc-card.real{border-color:rgba(255,0,0,0.2);}
+.acc-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.acc-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;overflow:hidden;flex-shrink:0;}
+.acc-av img{width:100%;height:100%;object-fit:cover;}
+.acc-name{font-size:13px;font-weight:500;}
+.net-pill{display:inline-block;font-size:9px;padding:2px 7px;border-radius:99px;font-weight:500;}
+.pill-tt{background:var(--tt-s);color:#4dd9a8;}
+.pill-ig{background:var(--ig-s);color:#f0a830;}
+.pill-yt{background:var(--yt-s);color:#ff7070;}
+.pill-fb{background:var(--fb-s);color:#6aaee8;}
+.acc-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.acc-stat{font-size:10px;color:var(--muted);}
+.acc-stat strong{display:block;font-size:12px;font-weight:500;color:var(--text);}
+.real-badge{font-size:9px;padding:2px 6px;border-radius:99px;background:var(--yt-s);color:#ff7070;margin-left:6px;}
+.demo-badge{font-size:9px;padding:2px 6px;border-radius:99px;background:var(--surface2);color:var(--muted);margin-left:6px;}
+
+/* DETAIL */
+.back-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;margin-bottom:20px;transition:color .2s;}
+.back-btn:hover{color:var(--text);}
+.detail-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.detail-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;overflow:hidden;}
+.detail-av img{width:100%;height:100%;object-fit:cover;}
+.detail-name{font-size:18px;font-weight:600;letter-spacing:-.3px;}
+.detail-sub-text{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* TABS */
+.tab-bar{display:flex;gap:2px;margin-bottom:16px;border-bottom:0.5px solid var(--border);padding-bottom:0;}
+.tab{font-size:13px;font-weight:500;padding:6px 14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.tab.active-yt{color:#ff7070;border-bottom-color:#FF0000;}
+.tab.active-tt{color:#4dd9a8;border-bottom-color:var(--tt);}
+.tab.active-ig{color:#f0a830;border-bottom-color:var(--ig);}
+.tab.active-fb{color:#6aaee8;border-bottom-color:var(--fb);}
+
+/* VIDEOS */
+.vids-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+.vid-card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s;}
+.vid-card:hover{border-color:var(--border2);}
+.vid-thumb{width:100%;aspect-ratio:16/9;background:var(--surface2);position:relative;overflow:hidden;}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;}
+.vid-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.vid-dur{position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,.8);font-size:9px;font-family:'DM Mono',monospace;padding:2px 5px;border-radius:4px;color:#fff;}
+.vid-top{position:absolute;top:5px;left:5px;background:var(--yt);font-size:8px;font-weight:600;padding:2px 6px;border-radius:99px;color:#fff;}
+.vid-info{padding:10px 12px;}
+.vid-title{font-size:11px;font-weight:500;line-height:1.4;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.vid-meta{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* COMMENTS */
+.comments{display:flex;flex-direction:column;gap:8px;}
+.cmt{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;}
+.cmt-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.cmt-av{width:26px;height:26px;border-radius:50%;background:var(--surface2);overflow:hidden;flex-shrink:0;}
+.cmt-av img{width:100%;height:100%;object-fit:cover;}
+.cmt-user{font-size:12px;font-weight:500;}
+.cmt-time{font-size:10px;color:var(--muted);margin-left:auto;}
+.cmt-text{font-size:13px;line-height:1.6;color:#ccc;}
+.cmt-meta{font-size:10px;color:var(--muted);margin-top:5px;font-family:'DM Mono',monospace;}
+
+/* LOADING / STATES */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:14px;color:var(--muted);font-size:13px;}
+.spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--yt);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+.err-box{background:rgba(255,0,0,0.08);border:0.5px solid rgba(255,0,0,0.2);border-radius:10px;padding:12px 16px;font-size:12px;color:#ff8080;margin-bottom:18px;}
+.demo-note{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+
+@media(max-width:600px){main{padding:16px;}header{padding:14px 16px;}.login-card{padding:32px 20px;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-icon">📊</div>
+    <div class="login-title">Argentina 30 Días</div>
+    <div class="login-sub">Dashboard de redes sociales. Conectá tu cuenta de Google para ver los datos reales de YouTube.</div>
+    <button class="btn-google" onclick="signIn()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      Iniciar sesión con Google
+    </button>
+    <p class="login-note">Solo lectura — no puede publicar ni modificar nada en tus canales.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="h-left">
+      <div class="h-logo">ARG30</div>
+      <div class="h-sub" id="lastUpdate">—</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="user-pill">
+        <div class="u-av" id="uAv">—</div>
+        <span id="uName">—</span>
+      </div>
+      <button class="btn-out" onclick="signOut()">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="errBox" class="err-box" style="display:none;"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CLIENT_ID = '943292930789-pjakadc1ipqnefi787au67mrfu58li38.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/youtube.readonly';
+const YT_CHANNEL_IDS = ['UClsxmUBnXyWkhze03vmPRFQ','UCDJXqRKAc27jXExoc85c2Aw'];
+const START_DATE = '2026-05-01';
+
+let tokenClient, accessToken=null;
+let ytChannels=[], ytChannelData={};
+let activeNet='all', activeAccIdx=null, activeAccNet=null, activeTab='videos';
+
+// DEMO DATA
+const DEMO_ACCOUNTS = [
+  {id:'tt1',net:'tt',name:'@arg30_main',initials:'A1',followers:28400,views:342000,likes:18200,comments:940},
+  {id:'tt2',net:'tt',name:'@arg30_clips',initials:'A2',followers:15200,views:198000,likes:9800,comments:430},
+  {id:'tt3',net:'tt',name:'@arg30_extra',initials:'A3',followers:8900,views:87000,likes:4200,comments:180},
+  {id:'tt4',net:'tt',name:'@arg30_v2',initials:'A4',followers:6100,views:54000,likes:2900,comments:120},
+  {id:'tt5',net:'tt',name:'@arg30_esp',initials:'A5',followers:4300,views:38000,likes:1800,comments:85},
+  {id:'ig1',net:'ig',name:'@arg30_ig',initials:'I1',followers:22100,views:180000,likes:14300,comments:620},
+  {id:'ig2',net:'ig',name:'@arg30_ig2',initials:'I2',followers:9800,views:76000,likes:5100,comments:210},
+  {id:'ig3',net:'ig',name:'@arg30_igx',initials:'I3',followers:5200,views:41000,likes:2600,comments:95},
+  {id:'fb1',net:'fb',name:'Arg30 Página',initials:'FB',followers:31000,views:120000,likes:8900,comments:380},
+];
+const DEMO_COMMENTS = [
+  'Buenísimo el contenido, sigan así!','Cuándo sale el próximo video?','Me pareció muy interesante, gracias',
+  'Compartí con mis amigos, excelente','Gran trabajo equipo, muy buena producción',
+  'Primera vez que los veo y ya me suscribí','Argentina 30 días es lo mejor que vi','Qué buena perspectiva del tema!',
+];
+const COMMENT_USERS = ['@juanpablo22','@sofi_arg','@lucas_bsas','@mariaflorr','@tomas_ok','@vale_clip','@nico_m','@caro_ok'];
+const VIDEO_TITLES = ['Día 1 en Argentina','Las mejores empanadas de BsAs','Buenos Aires de noche','Tango en San Telmo','Mercado de Palermo','El Tigre, naturaleza','Mendoza y sus vinos','Fútbol en la cancha','Cultura porteña','Asado perfecto'];
+const ICONS = ['🎬','📹','🎥','🎞️','📽️'];
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function fmt(n){if(!n&&n!==0)return'—';n=parseInt(n);if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n.toLocaleString('es-AR');}
+function fmtDate(iso){const d=new Date(iso);return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function fmtDur(iso){if(!iso)return'';const m=iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);if(!m)return'';const h=parseInt(m[1]||0),mn=parseInt(m[2]||0),s=parseInt(m[3]||0);if(h>0)return`${h}:${String(mn).padStart(2,'0')}:${String(s).padStart(2,'0')}`;return`${mn}:${String(s).padStart(2,'0')}`;}
+function isShort(dur){const m=(dur||'').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);if(!m)return false;return parseInt(m[1]||0)===0&&parseInt(m[2]||0)<1;}
+
+// NET COLORS
+const NET_COLOR={tt:'var(--tt)',ig:'var(--ig)',yt:'var(--yt)',fb:'var(--fb)'};
+const NET_BG={tt:'var(--tt-s)',ig:'var(--ig-s)',yt:'var(--yt-s)',fb:'var(--fb-s)'};
+const NET_NAME={tt:'TikTok',ig:'Instagram',yt:'YouTube',fb:'Facebook'};
+
+function showErr(m){const b=document.getElementById('errBox');b.textContent=m;b.style.display='block';}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+
+async function apiFetch(url){
+  const r=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`}});
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'Error API');}
+  return r.json();
+}
+
+function signIn(){
+  tokenClient.requestAccessToken({prompt:'consent'});
+}
+
+function signOut(){
+  if(accessToken)google.accounts.oauth2.revoke(accessToken,()=>{});
+  accessToken=null;ytChannels=[];ytChannelData={};
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+}
+
+async function initDashboard(){
+  hideErr();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('view').innerHTML='<div class="loading"><div class="spinner"></div>Cargando canales de YouTube...</div>';
+
+  try {
+    const ui=await apiFetch('https://www.googleapis.com/oauth2/v2/userinfo');
+    const ini=(ui.name||'U').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('uAv').textContent=ini;
+    document.getElementById('uName').textContent=ui.name||ui.email;
+    document.getElementById('lastUpdate').textContent='Desde 01/05/2026 · actualizado '+new Date().toLocaleTimeString('es-AR');
+
+    // Load both YT channels by ID
+    const ids = YT_CHANNEL_IDS.join(',');
+    const chRes = await apiFetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${ids}`);
+    ytChannels = chRes.items || [];
+
+    for(let i=0;i<ytChannels.length;i++) await loadYTChannel(i);
+
+    renderOverview();
+  } catch(e){
+    showErr('Error al cargar YouTube: '+e.message);
+    document.getElementById('view').innerHTML='';
+  }
+}
+
+async function loadYTChannel(idx){
+  const ch=ytChannels[idx];
+  if(!ch)return;
+  let videos=[];
+  try{
+    const uploadsId=ch.contentDetails?.relatedPlaylists?.uploads;
+    if(uploadsId){
+      const pl=await apiFetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${uploadsId}&maxResults=50`);
+      const ids=(pl.items||[]).map(i=>i.contentDetails?.videoId).filter(Boolean).join(',');
+      if(ids){
+        const vr=await apiFetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${ids}`);
+        videos=vr.items||[];
+      }
+    }
+  }catch(e){console.warn('videos error',e);}
+
+  let comments=[];
+  const latest=videos.slice(0,5);
+  for(const v of latest){
+    try{
+      const cr=await apiFetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${v.id}&maxResults=5&order=relevance`);
+      comments.push(...(cr.items||[]).map(c=>({...c.snippet?.topLevelComment?.snippet,videoTitle:v.snippet?.title})));
+    }catch(e){}
+  }
+  ytChannelData[idx]={ch,videos,comments};
+}
+
+function renderOverview(){
+  const ytAccounts = ytChannels.map((ch,i)=>{
+    const s=ch.statistics||{};
+    const data=ytChannelData[i]||{videos:[],comments:[]};
+    return {
+      id:'yt'+i, net:'yt', real:true,
+      name: ch.snippet?.title||'Canal '+(i+1),
+      thumb: ch.snippet?.thumbnails?.default?.url||'',
+      followers: parseInt(s.subscriberCount||0),
+      views: parseInt(s.viewCount||0),
+      likes: data.videos.reduce((a,v)=>a+parseInt(v.statistics?.likeCount||0),0),
+      comments: data.videos.reduce((a,v)=>a+parseInt(v.statistics?.commentCount||0),0),
+      ytIdx: i,
+    };
+  });
+
+  const allAccounts = [...ytAccounts, ...DEMO_ACCOUNTS];
+  const filtered = activeNet==='all' ? allAccounts :
+    activeNet==='yt' ? ytAccounts :
+    DEMO_ACCOUNTS.filter(a=>a.net===activeNet);
+
+  const totViews=allAccounts.reduce((s,a)=>s+a.views,0);
+  const totFol=allAccounts.reduce((s,a)=>s+a.followers,0);
+  const totLikes=allAccounts.reduce((s,a)=>s+a.likes,0);
+  const totComments=allAccounts.reduce((s,a)=>s+a.comments,0);
+
+  const netTabs=[
+    {id:'all',label:'Todas'},
+    {id:'tt',label:'TikTok'},
+    {id:'ig',label:'Instagram'},
+    {id:'yt',label:'YouTube'},
+    {id:'fb',label:'Facebook'},
+  ];
+
+  const tabsHtml=netTabs.map(t=>`
+    <div class="nt ${activeNet===t.id?'active-'+t.id:''}" onclick="setNet('${t.id}')">
+      ${t.id!=='all'?`<span class="net-dot" style="background:${NET_COLOR[t.id]||'var(--muted)'}"></span>`:''}
+      ${t.label}
+    </div>`).join('');
+
+  const metricsHtml=`
+    <div class="metrics-row">
+      <div class="mc"><div class="mc-label">Vistas totales</div><div class="mc-val">${fmt(totViews)}</div><div class="mc-delta">↑ desde 01/05/2026</div></div>
+      <div class="mc"><div class="mc-label">Seguidores</div><div class="mc-val">${fmt(totFol)}</div><div class="mc-delta">↑ ${allAccounts.length} cuentas</div></div>
+      <div class="mc"><div class="mc-label">Likes</div><div class="mc-val">${fmt(totLikes)}</div><div class="mc-delta">↑ período</div></div>
+      <div class="mc"><div class="mc-label">Comentarios</div><div class="mc-val">${fmt(totComments)}</div><div class="mc-delta">↑ período</div></div>
+    </div>`;
+
+  const accHtml=filtered.map(a=>`
+    <div class="acc-card ${a.real?'real':''}" onclick="openAcc('${a.id}','${a.net}',${a.ytIdx!==undefined?a.ytIdx:-1})">
+      <div class="acc-head">
+        <div class="acc-av" style="background:${NET_BG[a.net]};color:${NET_COLOR[a.net]}">
+          ${a.thumb?`<img src="${a.thumb}" alt="">`:(a.initials||a.name.substring(0,2).toUpperCase())}
+        </div>
+        <div>
+          <div class="acc-name">${a.name}</div>
+          <span class="net-pill pill-${a.net}">${NET_NAME[a.net]}</span>
+          ${a.real?'<span class="real-badge">en vivo</span>':'<span class="demo-badge">demo</span>'}
+        </div>
+      </div>
+      <div class="acc-stats">
+        <div class="acc-stat"><strong>${fmt(a.followers)}</strong>seguidores</div>
+        <div class="acc-stat"><strong>${fmt(a.views)}</strong>vistas</div>
+        <div class="acc-stat"><strong>${fmt(a.likes)}</strong>likes</div>
+        <div class="acc-stat"><strong>${fmt(a.comments)}</strong>comentarios</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('view').innerHTML=`
+    <div class="date-range">Período: 01/05/2026 — hoy · ${allAccounts.length} cuentas (${ytChannels.length} YouTube en vivo · ${DEMO_ACCOUNTS.length} demo)</div>
+    <div class="net-tabs">${tabsHtml}</div>
+    ${metricsHtml}
+    ${activeNet!=='yt'&&(activeNet==='all'||activeNet!=='yt')?'<div class="demo-note">Las cuentas marcadas como <strong>demo</strong> muestran datos de ejemplo. Conectá las APIs de TikTok, Instagram y Facebook para ver datos reales.</div>':''}
+    <div class="sec"><div class="sec-title">Cuentas · clic para ver detalle</div><div class="acc-grid">${accHtml}</div></div>
+  `;
+}
+
+function setNet(n){activeNet=n;renderOverview();}
+
+function openAcc(id,net,ytIdx){
+  activeAccIdx=ytIdx;
+  activeAccNet=net;
+  activeTab='videos';
+  if(net==='yt'&&ytIdx>=0){
+    renderYTDetail(ytIdx,'videos');
+  } else {
+    const acc=DEMO_ACCOUNTS.find(a=>a.id===id);
+    renderDemoDetail(acc);
+  }
+}
+
+function renderYTDetail(idx,tab){
+  activeTab=tab;
+  const {ch,videos,comments}=ytChannelData[idx]||{ch:ytChannels[idx],videos:[],comments:[]};
+  const s=ch.statistics||{};
+  const allVids=videos.filter(v=>!isShort(v.contentDetails?.duration));
+  const shorts=videos.filter(v=>isShort(v.contentDetails?.duration));
+  const topVids=[...videos].sort((a,b)=>parseInt(b.statistics?.viewCount||0)-parseInt(a.statistics?.viewCount||0)).slice(0,3);
+  const thumb=ch.snippet?.thumbnails?.default?.url||ch.snippet?.thumbnails?.medium?.url||'';
+
+  const tabCls=(t)=>tab===t?'active-yt':'';
+
+  let tabContent='';
+  if(tab==='videos'){
+    tabContent=allVids.length?`<div class="vids-grid">${allVids.map(v=>vidCard(v,false)).join('')}</div>`:'<div class="empty">No hay videos</div>';
+  } else if(tab==='shorts'){
+    tabContent=shorts.length?`<div class="vids-grid">${shorts.map(v=>vidCard(v,false)).join('')}</div>`:'<div class="empty">No hay Shorts</div>';
+  } else if(tab==='comments'){
+    tabContent=comments.length?`<div class="comments">${comments.map(c=>cmtCard(c)).join('')}</div>`:'<div class="empty">No hay comentarios disponibles</div>';
+  }
+
+  document.getElementById('view').innerHTML=`
+    <button class="back-btn" onclick="renderOverview()">← Volver</button>
+    <div class="detail-head">
+      <div class="detail-av" style="background:var(--yt-s);">
+        ${thumb?`<img src="${thumb}" alt="">`:'▶'}
+      </div>
+      <div>
+        <div class="detail-name">${ch.snippet?.title||'Canal'}</div>
+        <div class="detail-sub-text">
+          <span class="net-pill pill-yt">YouTube</span>
+          <span class="real-badge" style="margin-left:6px;">datos en vivo</span>
+        </div>
+      </div>
+    </div>
+    <div class="metrics-row">
+      <div class="mc mc-real"><div class="mc-label">Suscriptores</div><div class="mc-val">${fmt(s.subscriberCount)}</div></div>
+      <div class="mc mc-real"><div class="mc-label">Vistas totales</div><div class="mc-val">${fmt(s.viewCount)}</div></div>
+      <div class="mc mc-real"><div class="mc-label">Videos</div><div class="mc-val">${fmt(s.videoCount)}</div></div>
+      <div class="mc mc-real"><div class="mc-label">Likes</div><div class="mc-val">${fmt(videos.reduce((a,v)=>a+parseInt(v.statistics?.likeCount||0),0))}</div></div>
+      <div class="mc mc-real"><div class="mc-label">Comentarios</div><div class="mc-val">${fmt(videos.reduce((a,v)=>a+parseInt(v.statistics?.commentCount||0),0))}</div></div>
+    </div>
+    ${topVids.length?`<div class="sec"><div class="sec-title">Videos destacados</div><div class="vids-grid">${topVids.map(v=>vidCard(v,true)).join('')}</div></div>`:''}
+    <div class="tab-bar">
+      <div class="tab ${tabCls('videos')}" onclick="renderYTDetail(${idx},'videos')">Videos (${allVids.length})</div>
+      <div class="tab ${tabCls('shorts')}" onclick="renderYTDetail(${idx},'shorts')">Shorts (${shorts.length})</div>
+      <div class="tab ${tabCls('comments')}" onclick="renderYTDetail(${idx},'comments')">Comentarios (${comments.length})</div>
+    </div>
+    ${tabContent}
+  `;
+}
+
+function renderDemoDetail(acc){
+  const net=acc.net;
+  const demoVids=Array.from({length:rnd(5,8)},(_,i)=>({
+    title:VIDEO_TITLES[rnd(0,VIDEO_TITLES.length-1)],
+    icon:ICONS[rnd(0,ICONS.length-1)],
+    views:rnd(800,180000),likes:rnd(50,12000),
+    dur:net==='ig'?`0:${rnd(15,59)}`:`${rnd(1,15)}:${rnd(10,59).toString().padStart(2,'0')}`,
+    featured:i<2,
+  }));
+  const demoComments=Array.from({length:8},(_,i)=>({
+    user:COMMENT_USERS[rnd(0,COMMENT_USERS.length-1)],
+    text:DEMO_COMMENTS[rnd(0,DEMO_COMMENTS.length-1)],
+    likes:rnd(2,280),time:`hace ${rnd(1,22)}h`,featured:i<2,
+  }));
+
+  const tabCls=(t)=>activeTab===t?`active-${net}`:'';
+  const clips = net==='yt'?'Videos':net==='ig'?'Reels':'Clips';
+
+  let tabContent='';
+  if(activeTab==='videos'){
+    tabContent=`<div class="vids-grid">${demoVids.map(v=>`
+      <div class="vid-card">
+        <div class="vid-thumb"><div class="vid-ph" style="background:${NET_BG[net]}">${v.icon}</div>${v.featured?'<div class="vid-top">TOP</div>':''}<div class="vid-dur">${v.dur}</div></div>
+        <div class="vid-info"><div class="vid-title">${v.title}</div><div class="vid-meta">${fmt(v.views)} vistas · ${fmt(v.likes)} likes</div></div>
+      </div>`).join('')}</div>`;
+  } else if(activeTab==='comments'){
+    tabContent=`<div class="comments">${demoComments.map(c=>`
+      <div class="cmt">
+        <div class="cmt-head"><div class="cmt-av"></div><div class="cmt-user">${c.user}</div><div class="cmt-time">${c.time}</div></div>
+        <div class="cmt-text">${c.text}</div>
+        <div class="cmt-meta">▲ ${c.likes}</div>
+      </div>`).join('')}</div>`;
+  }
+
+  document.getElementById('view').innerHTML=`
+    <button class="back-btn" onclick="renderOverview()">← Volver</button>
+    <div class="detail-head">
+      <div class="detail-av" style="background:${NET_BG[net]};color:${NET_COLOR[net]}">${acc.initials}</div>
+      <div>
+        <div class="detail-name">${acc.name}</div>
+        <div class="detail-sub-text"><span class="net-pill pill-${net}">${NET_NAME[net]}</span><span class="demo-badge" style="margin-left:6px;">datos demo</span></div>
+      </div>
+    </div>
+    <div class="demo-note">Esta cuenta muestra datos de ejemplo. Conectá la API de ${NET_NAME[net]} para ver datos reales.</div>
+    <div class="metrics-row">
+      <div class="mc"><div class="mc-label">Seguidores</div><div class="mc-val">${fmt(acc.followers)}</div></div>
+      <div class="mc"><div class="mc-label">Vistas</div><div class="mc-val">${fmt(acc.views)}</div></div>
+      <div class="mc"><div class="mc-label">Likes</div><div class="mc-val">${fmt(acc.likes)}</div></div>
+      <div class="mc"><div class="mc-label">Comentarios</div><div class="mc-val">${fmt(acc.comments)}</div></div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab ${tabCls('videos')}" onclick="activeTab='videos';renderDemoDetail(${JSON.stringify(acc).replace(/"/g,'&quot;')})">${clips}</div>
+      <div class="tab ${tabCls('comments')}" onclick="activeTab='comments';renderDemoDetail(${JSON.stringify(acc).replace(/"/g,'&quot;')})">Comentarios</div>
+    </div>
+    ${tabContent}
+  `;
+}
+
+function vidCard(v,featured){
+  const thumb=v.snippet?.thumbnails?.medium?.url||v.snippet?.thumbnails?.default?.url||'';
+  const dur=fmtDur(v.contentDetails?.duration||'');
+  return `
+    <div class="vid-card">
+      <div class="vid-thumb">
+        ${thumb?`<img src="${thumb}" alt="">`:'<div class="vid-ph">🎬</div>'}
+        ${dur?`<div class="vid-dur">${dur}</div>`:''}
+        ${featured?'<div class="vid-top">TOP</div>':''}
+      </div>
+      <div class="vid-info">
+        <div class="vid-title">${v.snippet?.title||'Sin título'}</div>
+        <div class="vid-meta">${fmt(v.statistics?.viewCount)} vistas · ${fmt(v.statistics?.likeCount)} likes · ${v.snippet?.publishedAt?fmtDate(v.snippet.publishedAt):''}</div>
+      </div>
+    </div>`;
+}
+
+function cmtCard(c){
+  return `
+    <div class="cmt">
+      <div class="cmt-head">
+        <div class="cmt-av">${c.authorProfileImageUrl?`<img src="${c.authorProfileImageUrl}" alt="">`:''}</div>
+        <div class="cmt-user">${c.authorDisplayName||'Usuario'}</div>
+        <div class="cmt-time">${c.publishedAt?fmtDate(c.publishedAt):''}</div>
+      </div>
+      <div class="cmt-text">${c.textDisplay||''}</div>
+      <div class="cmt-meta">▲ ${c.likeCount||0}${c.videoTitle?' · en: '+c.videoTitle:''}</div>
+    </div>`;
+}
+
+window.addEventListener('load',()=>{
+  const t=setInterval(()=>{
+    if(window.google?.accounts?.oauth2){
+      clearInterval(t);
+      tokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:CLIENT_ID,
+        scope:SCOPES,
+        callback:async(resp)=>{
+          if(resp.error){showErr('Error: '+resp.error);return;}
+          accessToken=resp.access_token;
+          await initDashboard();
+        }
+      });
+    }
+  },200);
+});
+</script>
+</body>
+</html>
